@@ -1,16 +1,16 @@
 {
-  "name": "CPA Study Hub",
+  "name": "Study Hub",
   "short_name": "Study Hub",
   "description": "学習記録・ポモドーロタイマー・予実分析・答練誤答分析を統合した学習管理アプリ（オフライン記録対応）",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#2563eb",
+  "background_color": "#f0fdfa",
+  "theme_color": "#0d9488",
   "lang": "ja",
   "icons": [
     {
-      "src": "./icon2.png",
+      "src": "./icon3.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

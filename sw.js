@@ -1,9 +1,9 @@
-const CACHE_NAME = 'cpa-study-hub-v5';
+const CACHE_NAME = 'study-hub-v6';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './coach-rules.js',
-  './icon2.png',
+  './icon3.png',
   './manifest.json'
 ];
 
