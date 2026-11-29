@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#0d9488" />
   <title>Study Hub</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="icon3.png?v=3" />
-  <link rel="icon" type="image/png" href="icon3.png?v=3" />
+  <link rel="apple-touch-icon" href="icon2_1.png?v=4" />
+  <link rel="icon" type="image/png" href="icon2_1.png?v=4" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js -->
@@ -108,7 +108,7 @@
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
       <!-- ブランド -->
       <div class="flex items-center gap-2.5">
-        <img src="./icon3.png?v=3" alt="Study Hub" class="h-9 w-9 rounded-xl object-cover shadow-sm" />
+        <img src="./icon2_1.png?v=4" alt="Study Hub" class="h-9 w-9 rounded-xl object-cover shadow-sm" />
         <div>
           <h1 class="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base dark:text-white">Study Hub</h1>
           <p id="headerDate" class="text-[11px] text-teal-700/80 dark:text-teal-300/80"></p>
@@ -3211,7 +3211,7 @@
     function sendPomoBrowserNotification(title, body) {
       try {
         if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification(title, { body, icon: './icon3.png' });
+          new Notification(title, { body, icon: './icon2_1.png' });
         }
       } catch (e) { }
     }
