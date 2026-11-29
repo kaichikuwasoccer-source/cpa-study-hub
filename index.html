@@ -405,8 +405,15 @@
         </div>
         <div id="examResultsGrid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
 
-        <!-- 答練 誤答・体感難易度（A/B/C）分析ダッシュボード -->
-        <div id="examMistakeDashboard" class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <!-- 答練 誤答・体感難易度（A/B/C）分析ダッシュボード（折りたたみ対応） -->
+        <div class="mt-3">
+          <button id="toggleExamMistakeDashBtn" type="button"
+            class="flex w-full items-center justify-between rounded-xl border border-slate-200/90 bg-slate-50/80 px-3.5 py-2 text-left text-xs font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:bg-slate-800 transition">
+            <span>🎯 誤答(A/B/C)分析・選球眼スコア・最優先復習リスト</span>
+            <span id="toggleExamMistakeDashLabel" class="text-[11px] font-semibold text-slate-400">折りたたむ ▴</span>
+          </button>
+        </div>
+        <div id="examMistakeDashboard" class="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-3">
           <!-- 正答率帯別の自分の正答率 & 次判定まであと何問・何点 -->
           <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div class="mb-3 flex items-center justify-between">
@@ -743,150 +750,182 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- ビュー3：パーソナル改善コーチ（全55指標定量エンジン ＋ AIコーチ ＋ 自己進化） -->
+    <!-- ビュー3：パーソナル改善コーチ（3サブタブ構成：アドバイス / データ・55指標 / 設定・進化） -->
     <!-- ===================================================================== -->
-    <div id="coachView" class="hidden space-y-5">
+    <div id="coachView" class="hidden space-y-4">
       <section id="personalCoachSection" class="space-y-4">
-        <!-- ヘッダー & コーチ性格切替 & 外部AI送信 -->
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
-                🧭 パーソナル改善コーチ（全55指標 × AI）
-              </h2>
-              <span id="coachActiveCountBadge"
-                class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">診断中...</span>
+        <!-- スリムヘッダー & 3サブタブ切替 -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+              🧭 パーソナル改善コーチ
+            </h2>
+            <span id="coachActiveCountBadge"
+              class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">診断中...</span>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800/90" role="tablist" aria-label="コーチ表示切替">
+            <button type="button" data-coach-subtab="advice"
+              class="coach-subtab-btn rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-400 transition">
+              🧭 アドバイス
+            </button>
+            <button type="button" data-coach-subtab="metrics"
+              class="coach-subtab-btn rounded-lg px-3 py-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition">
+              📊 データ・55指標
+            </button>
+            <button type="button" data-coach-subtab="settings"
+              class="coach-subtab-btn rounded-lg px-3 py-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition">
+              🧬 設定・進化
+            </button>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- サブタブ1：アドバイス（毎日開く主画面） -->
+        <!-- =============================================================== -->
+        <div id="coachSubtabAdvice" class="space-y-4">
+          <!-- 3段階の分析濃度切替タブ & 最新答練分析 & AI分析実行 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex flex-wrap items-center gap-1" role="tablist" aria-label="分析濃度切替">
+              <button type="button" data-coach-depth="daily"
+                class="coach-depth-tab rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition">
+                ⚡ 毎日
+              </button>
+              <button type="button" data-coach-depth="weekly"
+                class="coach-depth-tab rounded-xl px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition">
+                📊 週末
+              </button>
+              <button type="button" data-coach-depth="monthly"
+                class="coach-depth-tab rounded-xl px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition">
+                🔬 月末
+              </button>
             </div>
-            <p class="mt-0.5 text-xs text-slate-400">学習ログ（集中度・時間帯・教材3分類）× 予実 × 答練誤答から全55指標を自動算出し、最適アクションを提案します</p>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="analyzeLatestExamBtn" type="button"
+                class="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-rose-700 active:scale-[0.98] transition">
+                <span>🎯 最新答練</span>
+              </button>
+              <button id="runAiCoachBtn" type="button"
+                class="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 active:scale-[0.98] transition">
+                <span>✨ AI分析</span>
+              </button>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="coachPersonaSelect" aria-label="コーチ性格切替"
-              class="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-              <option value="strategist">🧠 論理ストラテジスト</option>
-              <option value="passionate">🔥 熱血伴走コーチ</option>
-              <option value="spartan">⚡ スパルタ合格請負人</option>
-            </select>
-            <button id="coachSendChatGptBtn" type="button"
-              class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 transition">
-              ChatGPT ↗
-            </button>
-            <button id="coachSendGeminiBtn" type="button"
-              class="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-[11px] font-bold text-blue-700 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300 transition">
-              Gemini ↗
-            </button>
-          </div>
-        </div>
 
-        <!-- 3段階の分析濃度切替タブ & 最新答練分析ボタン & AI分析実行ボタン -->
-        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="分析濃度切替">
-            <button type="button" data-coach-depth="daily"
-              class="coach-depth-tab rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition">
-              ⚡ 毎日（ライト）
-            </button>
-            <button type="button" data-coach-depth="weekly"
-              class="coach-depth-tab rounded-xl px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition">
-              📊 週末（ミドル）
-            </button>
-            <button type="button" data-coach-depth="monthly"
-              class="coach-depth-tab rounded-xl px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition">
-              🔬 月末（ディープ）
-            </button>
+          <!-- AI総評・コンパクト強みハイライト・最優先1アクション -->
+          <div id="coachSummaryCard"
+            class="rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/70 via-white to-blue-50/50 p-4 shadow-sm dark:border-indigo-900/60 dark:from-indigo-950/40 dark:via-slate-900 dark:to-slate-900">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="coachHeadline" class="text-sm font-extrabold text-slate-900 dark:text-slate-100">定量メトリクスを解析中...</div>
+              <span id="coachModeSourceBadge"
+                class="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold text-slate-500 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700">ローカル即時算出</span>
+            </div>
+            <p id="coachSummaryText" class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300"></p>
+            <div id="coachNextActionBox"
+              class="mt-3 hidden rounded-xl border border-indigo-200 bg-white/90 px-3.5 py-2.5 text-xs font-bold text-indigo-800 dark:border-indigo-800/70 dark:bg-slate-800/80 dark:text-indigo-200"></div>
+            <!-- コンパクトな強みハイライト（常時場所を取らない1行チップ群） -->
+            <div id="coachStrengthsSection" class="mt-3 hidden border-t border-indigo-100/80 pt-2.5 dark:border-indigo-900/50">
+              <div id="coachStrengthsGrid" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="analyzeLatestExamBtn" type="button"
-              class="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-rose-700 active:scale-[0.98] transition">
-              <span>🎯 最新の答練を分析する</span>
-            </button>
-            <button id="runAiCoachBtn" type="button"
-              class="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 active:scale-[0.98] transition">
-              <span>✨ AIコーチ分析を実行</span>
-            </button>
+
+          <!-- 改善提案カード（主役：ワンタップ実行 ＋ 控えめフィードバックアイコン） -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">🛠 優先改善アクション</h3>
+            <div id="coachAdviceGrid" class="grid grid-cols-1 gap-3 md:grid-cols-2"></div>
           </div>
         </div>
 
-        <!-- AI総評・最優先1アクション -->
-        <div id="coachSummaryCard"
-          class="rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/70 via-white to-blue-50/50 p-4 shadow-sm dark:border-indigo-900/60 dark:from-indigo-950/40 dark:via-slate-900 dark:to-slate-900">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div id="coachHeadline" class="text-sm font-extrabold text-slate-900 dark:text-slate-100">定量メトリクスを解析中...</div>
-            <span id="coachModeSourceBadge"
-              class="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold text-slate-500 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700">ローカル即時算出</span>
+        <!-- =============================================================== -->
+        <!-- サブタブ2：データ・全55指標（分析の裏付けを確認するときに開く） -->
+        <!-- =============================================================== -->
+        <div id="coachSubtabMetrics" class="hidden space-y-4">
+          <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div class="mb-2 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">📚 学習内容3タイプ比率</h3>
+                <span class="text-[10px] text-slate-400">自動分類</span>
+              </div>
+              <div id="materialTypeMixBox" class="space-y-2.5 text-xs"></div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2 dark:border-slate-800 dark:bg-slate-900">
+              <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">⏱ 時間帯 × 科目タイプ別：平均1クール時間 ＆ 集中度</h3>
+                <span class="text-[11px] text-slate-400">集中度合い(◎/○/△)から自動算出</span>
+              </div>
+              <div id="sessionMatrixBox" class="grid grid-cols-1 gap-3 sm:grid-cols-3"></div>
+            </div>
           </div>
-          <p id="coachSummaryText" class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300"></p>
-          <div id="coachNextActionBox"
-            class="mt-3 hidden rounded-xl border border-indigo-200 bg-white/90 px-3.5 py-2.5 text-xs font-bold text-indigo-800 dark:border-indigo-800/70 dark:bg-slate-800/80 dark:text-indigo-200"></div>
+
+          <!-- 全55指標（＋カスタム指標）ステータス一覧 -->
+          <div class="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <button id="toggleAllCoachPatternsBtn" type="button"
+              class="flex w-full items-center justify-between px-4 py-3.5 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/60">
+              <div>
+                <div class="text-sm font-bold text-slate-800 dark:text-slate-100">📋 全55指標＋カスタム指標の診断ステータス</div>
+                <div id="coachAll55Summary" class="mt-0.5 text-[11px] text-slate-400">カテゴリA〜Gの全55指標を確認できます</div>
+              </div>
+              <span id="toggleAllCoachChevron" class="text-xs font-bold text-slate-500">折りたたむ ▴</span>
+            </button>
+            <div id="coachAllPatternsPanel" class="border-t border-slate-100 p-4 dark:border-slate-800">
+              <div class="mb-3 flex flex-wrap items-center gap-1.5">
+                <button type="button" data-metric-filter="all" class="metric-filter-btn rounded-full bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-white dark:bg-slate-100 dark:text-slate-900">すべて</button>
+                <button type="button" data-metric-filter="alert_warn" class="metric-filter-btn rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">要改善のみ</button>
+                <button type="button" data-metric-filter="strength" class="metric-filter-btn rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">強みのみ</button>
+                <button type="button" data-metric-filter="computed" class="metric-filter-btn rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">算出済みのみ</button>
+              </div>
+              <div id="coachAllPatternsList" class="space-y-4"></div>
+            </div>
+          </div>
         </div>
 
-        <!-- ポジティブ評価（強み承認カード） -->
-        <div id="coachStrengthsSection" class="hidden space-y-2">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">🌟 強み・継続できていること</h3>
-          <div id="coachStrengthsGrid" class="grid grid-cols-1 gap-3 md:grid-cols-2"></div>
-        </div>
+        <!-- =============================================================== -->
+        <!-- サブタブ3：設定・自己進化・外部AI連携 -->
+        <!-- =============================================================== -->
+        <div id="coachSubtabSettings" class="hidden space-y-4">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <!-- コーチ性格切替 -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">🎭 コーチの性格・トーン</h3>
+              <p class="mt-0.5 text-[11px] text-slate-400">フィードバックの語り口をいつでも切り替えられます</p>
+              <select id="coachPersonaSelect" aria-label="コーチ性格切替"
+                class="mt-3 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                <option value="strategist">🧠 論理ストラテジスト（ROI・確率重視）</option>
+                <option value="passionate">🔥 熱血伴走コーチ（肯定・モチベ重視）</option>
+                <option value="spartan">⚡ スパルタ合格請負人（ボーダー逆算・厳格）</option>
+              </select>
+            </div>
+            <!-- 外部AI送信（全55指標JSON付き） -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">🚀 外部AIへ全55指標を送信</h3>
+              <p class="mt-0.5 text-[11px] text-slate-400">算出済み指標JSONとあなたの制約を含めたプロンプトをコピーして開きます</p>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button id="coachSendChatGptBtn" type="button"
+                  class="flex-1 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 transition">
+                  ChatGPTに送る ↗
+                </button>
+                <button id="coachSendGeminiBtn" type="button"
+                  class="flex-1 rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white hover:bg-blue-700 transition">
+                  Geminiに送る ↗
+                </button>
+              </div>
+            </div>
+          </div>
 
-        <!-- 改善提案カード（ワンタップ実行 ＋ 自己進化フィードバック） -->
-        <div class="space-y-2">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">🛠 優先改善アクション</h3>
-          <div id="coachAdviceGrid" class="grid grid-cols-1 gap-3 md:grid-cols-2"></div>
-        </div>
-
-        <!-- 教材3タイプ自動分類バランス ＆ 時間帯×科目タイプ別マトリクス -->
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <!-- 自己進化設定パネル（ユーザーの制約・追加指標M56〜・要望送信） -->
           <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div class="mb-2 flex items-center justify-between">
-              <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">📚 学習内容3タイプ比率</h3>
-              <span class="text-[10px] text-slate-400">自動分類</span>
+            <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">🧬 コーチの記憶・カスタマイズ（自己進化ループ）</h3>
+            <p class="mt-0.5 text-[11px] text-slate-400">生活制約や独自に監視したい指標（M56〜）を伝えると、次回以降の分析に自動反映されます</p>
+            <div id="coachConstraintsList" class="mt-3 flex flex-wrap gap-1.5"></div>
+            <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+              <input id="coachGlobalOpinionInput" type="text"
+                placeholder="例：平日は仕事で朝は6時〜7時しかできない／毎週「監査論の基準」を60分以上やったか指標追加して"
+                class="h-10 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" />
+              <button id="coachGlobalOpinionBtn" type="button"
+                class="h-10 shrink-0 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white hover:bg-slate-700 dark:bg-indigo-600 dark:hover:bg-indigo-500 transition">
+                💬 意見・指標追加を反映
+              </button>
             </div>
-            <div id="materialTypeMixBox" class="space-y-2.5 text-xs"></div>
-          </div>
-          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2 dark:border-slate-800 dark:bg-slate-900">
-            <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">⏱ 時間帯 × 科目タイプ別：平均1クール時間 ＆ 集中度</h3>
-              <span class="text-[11px] text-slate-400">朝(5-11時) / 昼(12-17時) / 夜(18-4時) · 集中度合い(◎/○/△)から自動算出</span>
-            </div>
-            <div id="sessionMatrixBox" class="grid grid-cols-1 gap-3 sm:grid-cols-3"></div>
-          </div>
-        </div>
-
-        <!-- 自己進化設定パネル（ユーザーの制約・追加指標M56〜・要望送信） -->
-        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">🧬 コーチの記憶・カスタマイズ（自己進化ループ）</h3>
-              <p class="text-[11px] text-slate-400">あなたの生活制約や独自に監視したい指標（M56〜）をAIに伝えると、次回以降の分析に自動反映されます</p>
-            </div>
-          </div>
-          <div id="coachConstraintsList" class="mt-3 flex flex-wrap gap-1.5"></div>
-          <div class="mt-3 flex flex-col gap-2 sm:flex-row">
-            <input id="coachGlobalOpinionInput" type="text"
-              placeholder="例：平日は仕事で朝は6時〜7時しかできない／毎週「監査論の基準読み込み」を60分以上やったか指標追加して"
-              class="h-10 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" />
-            <button id="coachGlobalOpinionBtn" type="button"
-              class="h-10 shrink-0 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white hover:bg-slate-700 dark:bg-indigo-600 dark:hover:bg-indigo-500 transition">
-              💬 意見・指標追加を反映
-            </button>
-          </div>
-          <div id="coachEvolutionStatus" class="mt-2 min-h-[1rem] text-[11px] font-medium text-indigo-600 dark:text-indigo-400"></div>
-        </div>
-
-        <!-- 全55指標（＋カスタム指標）ステータス一覧アコーディオン -->
-        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <button id="toggleAllCoachPatternsBtn" type="button"
-            class="flex w-full items-center justify-between px-4 py-3.5 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/60">
-            <div>
-              <div class="text-sm font-bold text-slate-800 dark:text-slate-100">📋 全55指標＋カスタム指標の診断ステータス一覧</div>
-              <div id="coachAll55Summary" class="mt-0.5 text-[11px] text-slate-400">カテゴリA〜Gの全55指標を確認できます</div>
-            </div>
-            <span id="toggleAllCoachChevron" class="text-xs font-bold text-slate-500">詳細を開く ▾</span>
-          </button>
-          <div id="coachAllPatternsPanel" class="hidden border-t border-slate-100 p-4 dark:border-slate-800">
-            <div class="mb-3 flex flex-wrap items-center gap-1.5">
-              <button type="button" data-metric-filter="all" class="metric-filter-btn rounded-full bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-white dark:bg-slate-100 dark:text-slate-900">すべて</button>
-              <button type="button" data-metric-filter="alert_warn" class="metric-filter-btn rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">要改善のみ</button>
-              <button type="button" data-metric-filter="strength" class="metric-filter-btn rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">強みのみ</button>
-              <button type="button" data-metric-filter="computed" class="metric-filter-btn rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">算出済みのみ</button>
-            </div>
-            <div id="coachAllPatternsList" class="space-y-4"></div>
+            <div id="coachEvolutionStatus" class="mt-2 min-h-[1rem] text-[11px] font-medium text-indigo-600 dark:text-indigo-400"></div>
           </div>
         </div>
       </section>
@@ -2719,8 +2758,8 @@
         } else {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = chipClass(selectedMaterial === item) + ' inline-flex items-center gap-1.5';
-          btn.innerHTML = `<span>${escapeHTML(item)}</span><span class="rounded-full px-1.5 py-0.2 text-[9px] font-bold ${selectedMaterial === item ? 'bg-white/25 text-white' : badgeInfo.cls}">${badgeInfo.label}</span>`;
+          btn.className = chipClass(selectedMaterial === item);
+          btn.textContent = item;
           btn.onclick = () => { selectedMaterial = item; renderMaterials(); };
           el.appendChild(btn);
         }
@@ -6091,6 +6130,7 @@
           const p = payload || {};
           if (actionType === 'review') {
             switchAppTab('hubView');
+            if (typeof setExamMistakeDashOpen === 'function') setExamMistakeDashOpen(true);
             setTimeout(() => {
               document.getElementById('examMistakeDashboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }, 120);
@@ -6408,31 +6448,26 @@
               }
             }
 
-            // 強み承認カード
+            // コンパクトな強みハイライト（総評カード内にすっきり統合）
             const strengths = Array.isArray(digest.strengths) ? digest.strengths : [];
             if (strengthsSec && strengthsGrid) {
               if (strengths.length) {
                 strengthsSec.classList.remove('hidden');
-                strengthsGrid.innerHTML = strengths.map(st => `
-                  <div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3.5 shadow-sm dark:border-emerald-900/60 dark:bg-emerald-950/30">
-                    <div class="flex items-center gap-1.5">
-                      <span class="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">強み</span>
-                      ${st.metricId ? `<span class="font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300">${escapeHTML(st.metricId)}</span>` : ''}
-                    </div>
-                    <div class="mt-1.5 text-xs font-extrabold text-emerald-950 dark:text-emerald-100">${escapeHTML(st.title || '')}</div>
-                    <p class="mt-1 text-xs leading-relaxed text-emerald-900/90 dark:text-emerald-200/90">${escapeHTML(st.detail || '')}</p>
-                  </div>`).join('');
+                strengthsGrid.innerHTML = `<span class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400">🌟 強み:</span>` + strengths.map(st => `
+                  <span title="${escapeHTML(st.detail || '')}" class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50/90 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/60 dark:text-emerald-200">
+                    ${escapeHTML(st.title || '')}
+                  </span>`).join('');
               } else {
                 strengthsSec.classList.add('hidden');
               }
             }
 
-            // 改善提案カード（ワンタップ実行＋自己進化フィードバック）
+            // 改善提案カード（ワンタップ実行を主役にし、フィードバックは控えめなアイコンバーに整理）
             const improvements = Array.isArray(digest.improvements) ? digest.improvements : [];
             if (!improvements.length) {
               grid.innerHTML = `
                 <div class="col-span-full rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200">
-                  <strong>この分析モードで大きなボトルネックは検出されていません。</strong> 「✨ AIコーチ分析を実行」を押すとさらに深い戦略提案を生成できます。
+                  <strong>この分析モードで大きなボトルネックは検出されていません。</strong> 「✨ AI分析」を押すとさらに深い戦略提案を生成できます。
                 </div>`;
             } else {
               grid.innerHTML = improvements.map((item, idx) => {
@@ -6450,17 +6485,19 @@
                       <p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">${escapeHTML(item.detail || '')}</p>
                     </div>
                     <div class="mt-3 space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-                      <button type="button" data-quick-action="${escapeHTML(item.actionType || 'timer')}" data-quick-payload="${payloadJson}"
-                        class="coach-quick-action-btn w-full rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700 active:scale-[0.99] transition">
-                        ${actionIcon} ${escapeHTML(item.actionLabel || '改善アクションを開始')}
-                      </button>
-                      <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                        <button type="button" data-fb-type="hit" data-metric-id="${mId}"
-                          class="coach-fb-btn rounded-lg border border-slate-200 bg-white px-2 py-1 font-semibold text-slate-600 hover:border-emerald-400 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 transition">🎯 刺さった</button>
-                        <button type="button" data-fb-type="miss_toggle" data-metric-id="${mId}"
-                          class="coach-fb-btn rounded-lg border border-slate-200 bg-white px-2 py-1 font-semibold text-slate-600 hover:border-amber-400 hover:text-amber-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 transition">🙅 外れ・事情あり</button>
-                        <button type="button" data-fb-type="opinion_toggle" data-metric-id="${mId}"
-                          class="coach-fb-btn rounded-lg border border-slate-200 bg-white px-2 py-1 font-semibold text-slate-600 hover:border-indigo-400 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 transition">💬 意見を送る</button>
+                      <div class="flex items-center gap-2">
+                        <button type="button" data-quick-action="${escapeHTML(item.actionType || 'timer')}" data-quick-payload="${payloadJson}"
+                          class="coach-quick-action-btn flex-1 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700 active:scale-[0.99] transition">
+                          ${actionIcon} ${escapeHTML(item.actionLabel || '改善アクションを開始')}
+                        </button>
+                        <div class="flex shrink-0 items-center gap-1">
+                          <button type="button" title="刺さった（重要度UP）" data-fb-type="hit" data-metric-id="${mId}"
+                            class="coach-fb-btn flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-xs hover:border-emerald-400 hover:bg-emerald-50 dark:border-slate-700 dark:bg-slate-800 transition">👍</button>
+                          <button type="button" title="外れ・事情あり" data-fb-type="miss_toggle" data-metric-id="${mId}"
+                            class="coach-fb-btn flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-xs hover:border-amber-400 hover:bg-amber-50 dark:border-slate-700 dark:bg-slate-800 transition">👎</button>
+                          <button type="button" title="意見・要望を送る" data-fb-type="opinion_toggle" data-metric-id="${mId}"
+                            class="coach-fb-btn flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-xs hover:border-indigo-400 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-800 transition">💬</button>
+                        </div>
                       </div>
                       <div class="coach-miss-chips hidden flex-wrap gap-1 pt-1">
                         ${['生活リズムの事情', '講義視聴期のため', '今は別科目を優先', '一時的な例外'].map(r => `
@@ -6536,14 +6573,53 @@
           renderAll55MetricsAccordion(metricsReport);
         }
 
-        // イベントリスナー（コーチUI）
+        // イベントリスナー（コーチサブタブ切替・ハブ誤答ダッシュボード折りたたみ・コーチUI）
+        function switchCoachSubtab(tab) {
+          const panels = {
+            advice: document.getElementById('coachSubtabAdvice'),
+            metrics: document.getElementById('coachSubtabMetrics'),
+            settings: document.getElementById('coachSubtabSettings')
+          };
+          Object.entries(panels).forEach(([k, el]) => {
+            if (el) el.classList.toggle('hidden', k !== tab);
+          });
+          document.querySelectorAll('.coach-subtab-btn').forEach(btn => {
+            const on = btn.dataset.coachSubtab === tab;
+            btn.className = on
+              ? 'coach-subtab-btn rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-400 transition'
+              : 'coach-subtab-btn rounded-lg px-3 py-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition';
+          });
+        }
+
+        document.querySelectorAll('.coach-subtab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchCoachSubtab(btn.dataset.coachSubtab || 'advice'));
+        });
+
+        // ハブ：誤答分析ダッシュボードの折りたたみ状態復元＆トグル
+        function setExamMistakeDashOpen(open) {
+          const dash = document.getElementById('examMistakeDashboard');
+          const lbl = document.getElementById('toggleExamMistakeDashLabel');
+          if (!dash) return;
+          dash.classList.toggle('hidden', !open);
+          if (lbl) lbl.textContent = open ? '折りたたむ ▴' : '開く ▾';
+          try { localStorage.setItem('cpa_hub_exam_dash_open_v1', open ? '1' : '0'); } catch (_) { }
+        }
+        document.getElementById('toggleExamMistakeDashBtn')?.addEventListener('click', () => {
+          const dash = document.getElementById('examMistakeDashboard');
+          if (dash) setExamMistakeDashOpen(dash.classList.contains('hidden'));
+        });
+        (() => {
+          const saved = (() => { try { return localStorage.getItem('cpa_hub_exam_dash_open_v1'); } catch (_) { return null; } })();
+          if (saved === '0') setExamMistakeDashOpen(false);
+        })();
+
         document.getElementById('toggleAllCoachPatternsBtn')?.addEventListener('click', () => {
           const panel = document.getElementById('coachAllPatternsPanel');
           const chev = document.getElementById('toggleAllCoachChevron');
           if (!panel) return;
           const willOpen = panel.classList.contains('hidden');
           panel.classList.toggle('hidden');
-          if (chev) chev.textContent = willOpen ? '詳細を閉じる ▴' : '詳細を開く ▾';
+          if (chev) chev.textContent = willOpen ? '折りたたむ ▴' : '開く ▾';
         });
 
         document.querySelectorAll('.coach-depth-tab').forEach(btn => {
