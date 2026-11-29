@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cpa-study-hub-v4';
+const CACHE_NAME = 'cpa-study-hub-v5';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',

@@ -219,7 +219,7 @@ module.exports = async function handler(req, res) {
         '}'
       ].join('\n');
 
-    const models = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+    const models = ['gemini-2.5-flash'];
     const payload = JSON.stringify({
       contents: [
         {

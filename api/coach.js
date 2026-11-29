@@ -116,7 +116,7 @@ function compactMetricsForPrompt(metricsReport, focusIds) {
 }
 
 async function callGeminiJson(apiKey, prompt, temperature = 0.3) {
-  const models = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.0-flash'];
+  const models = ['gemini-2.5-flash'];
   const payload = JSON.stringify({
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
@@ -194,6 +194,60 @@ module.exports = async function handler(req, res) {
     const persona = String(body.persona || 'strategist');
     const coachProfile = body.coachProfile || {};
     const coachRole = String(body.coachRole || '公認会計士（CPA）試験の学習コーチ');
+
+    if (action === 'integrated_analysis') {
+      const theme = String(body.theme || '総合学習診断・来週の最適配分');
+      const customQuestion = String(body.customQuestion || '').slice(0, 600);
+      const snapshot = body.dataSnapshot || {};
+      const metricsReport = body.metricsReport || {};
+      const compactAll = compactMetricsForPrompt(metricsReport, []);
+
+      const integratedPrompt = [
+        getPersonaInstruction(persona),
+        `専門領域: ${coachRole}`,
+        '受験生の最新学習ログ・答練成績・誤答分析・定量メトリクスを統合解析し、分かりやすく構造化された診断レポートを作成してください。',
+        '重要：M01やM04などの開発者向け内部IDは本文に出さず、受験生に直感的に伝わる自然な日本語の表現・数値を用いてください。',
+        '',
+        `【選択された分析テーマ】${theme}`,
+        customQuestion ? `【ユーザーからの自由質問】${customQuestion}` : '',
+        '',
+        '【最新データサマリー】',
+        JSON.stringify(snapshot).slice(0, 3500),
+        '',
+        '【算出済み定量指標サマリー】',
+        JSON.stringify(compactAll).slice(0, 4500),
+        '',
+        '【ユーザー固有制約】',
+        JSON.stringify(coachProfile.user_constraints || []).slice(0, 800),
+        '',
+        '【出力JSONスキーマ（JSONのみ）】',
+        '{',
+        '  "title": "レポート見出し（28文字以内）",',
+        '  "overallSummary": "①現状の統合総評（学習時間・答練・集中度の相関を踏まえた具体的総評 180〜280文字）",',
+        '  "bottlenecks": [',
+        '    { "label": "ボトルネック名", "evidence": "根拠となる数値・事実", "impact": "合格への影響と原因分析" }',
+        '  ],',
+        '  "recommendedActions": [',
+        '    { "title": "今すぐ実行すべき推奨アクション名", "detail": "具体的手順・時間配分", "subject": "対象科目（任意）", "actionType": "timer" | "pomodoro" | "review", "minutes": 25 }',
+        '  ]',
+        '}'
+      ].join('\n');
+
+      const { parsed, model } = await callGeminiJson(apiKey, integratedPrompt, 0.3);
+      return res.status(200).json({
+        status: 'ok',
+        model,
+        report: {
+          theme,
+          customQuestion,
+          title: String(parsed.title || theme),
+          overallSummary: String(parsed.overallSummary || ''),
+          bottlenecks: Array.isArray(parsed.bottlenecks) ? parsed.bottlenecks.slice(0, 3) : [],
+          recommendedActions: Array.isArray(parsed.recommendedActions) ? parsed.recommendedActions.slice(0, 3) : [],
+          generatedAt: new Date().toISOString()
+        }
+      });
+    }
 
     if (action === 'evolve_profile') {
       const feedbackType = String(body.feedbackType || 'opinion');

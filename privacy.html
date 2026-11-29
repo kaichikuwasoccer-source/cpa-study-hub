@@ -19,24 +19,24 @@
   </style>
 </head>
 
-<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
-  <header class="border-b border-slate-200 bg-white">
+<body class="min-h-screen bg-gradient-to-b from-teal-50/70 via-slate-50 to-white text-slate-800 antialiased">
+  <header class="border-b border-teal-100 bg-white/90 backdrop-blur">
     <div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-4 sm:px-6">
       <a href="./" class="flex items-center gap-2.5 text-base font-extrabold tracking-tight text-slate-900">
-        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-white">CPA</span>
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-teal-600 to-emerald-500 text-xs font-bold text-white shadow-sm">CPA</span>
         <span>CPA Study Hub</span>
       </a>
-      <a href="./" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+      <a href="./" class="rounded-lg border border-teal-200 px-3 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50 transition">
         アプリに戻る
       </a>
     </div>
   </header>
 
   <main class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-    <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10 space-y-7 text-sm leading-relaxed">
+    <article class="rounded-2xl border border-teal-100 bg-white p-6 shadow-sm sm:p-10 space-y-7 text-sm leading-relaxed">
       <div class="border-b border-slate-100 pb-5">
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">プライバシーポリシー</h1>
-        <p class="mt-1.5 text-xs text-slate-400">最終更新日：2026年11月26日</p>
+        <p class="mt-1.5 text-xs text-slate-400">最終更新日：2026年11月29日</p>
       </div>
 
       <section class="space-y-2">
@@ -62,7 +62,7 @@
         <h2 class="text-base font-bold text-slate-900">3. データの保存場所、AI 成績表 OCR 処理および第三者提供</h2>
         <ul class="list-disc space-y-1.5 pl-5 text-slate-600">
           <li><strong>原則としての保存先</strong>：すべての学習記録・答練成績・誤答分析・設定（任意で入力するユーザー自身の Gemini API キーを含む）は、原則としてユーザー自身のブラウザ（localStorage）およびユーザー自身の Google ドライブ（<code>Study Hub データ</code> / <code>StudyHub_成績PDF</code>）に直接保存され、開発者のサーバーに永続保存されることはありません。共有端末でログアウトまたはアカウント切替を行うと、ブラウザ内のキャッシュおよび一時キーはすべて自動消去されます。</li>
-          <li><strong>AI 成績表 OCR 機能における一時送信</strong>：ユーザーが AI 成績表 OCR 機能を利用した場合のみ、アップロードされた成績表の画像・PDF データが本アプリの Vercel サーバーレス関数（<code>/api/ocr</code>）を経由して Google Gemini API へ一時送信され、点数・問題番号・正答率等の成績データのみを抽出します。<strong>開発者サーバー上への画像・PDF の保存、個人情報を含むログ記録、および AI モデルの学習への利用は一切行いません</strong>（解析応答の完了後にデータは即座に破棄されます）。また、氏名や受験番号が写っている場合は切り抜き・塗りつぶしの上でアップロードすることを推奨しています。</li>
+          <li><strong>AI 成績表 OCR およびアプリ内 AI 統合分析における一時送信</strong>：ユーザーが AI 成績表 OCR 機能またはアプリ内 AI 統合分析機能を利用した場合のみ、アップロードされた成績表の画像・PDF データまたは集計済みの学習統計サマリーが、本アプリの Vercel サーバーレス関数（<code>/api/ocr</code>・<code>/api/coach</code>）を経由して Google Gemini API（<code>gemini-2.5-flash</code>）へ一時送信され、成績データ抽出・診断レポート生成を行います。<strong>開発者サーバー上への画像・PDF の保存、個人情報を含むログ記録、および AI モデルの学習への利用は一切行いません</strong>（解析応答の完了後にデータは即座に破棄されます）。また、氏名や受験番号が写っている場合は切り抜き・塗りつぶしの上でアップロードすることを推奨しています。</li>
           <li>ユーザーの同意なく、取得したデータを第三者へ販売・提供・共有することはありません。</li>
           <li>「ChatGPTに送る」「Geminiに送る」機能は、ユーザーが明示的にボタンを押した場合のみ、学習サマリー・診断結果テキストをクリップボードへコピーまたは外部 AI 画面へ引き渡します。</li>
         </ul>
