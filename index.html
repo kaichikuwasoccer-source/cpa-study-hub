@@ -4311,35 +4311,11 @@
       });
     });
 
-    // PDF / 写真を読み込み（画像は自動リサイズ圧縮して高速＆安定送信）
+    // PDF / 写真を読み込み（画像は自動リサイズ圧縮・HEIC等やデコード遅延時は自動で生データ送信へフォールバック）
     function prepareFileForOcr(file) {
-      return new Promise((resolve, reject) => {
-        if (file.type && file.type.startsWith('image/')) {
-          const img = new Image();
-          const objUrl = URL.createObjectURL(file);
-          img.onload = () => {
-            URL.revokeObjectURL(objUrl);
-            const maxDim = 1800;
-            let w = img.width, h = img.height;
-            if (w > maxDim || h > maxDim) {
-              const scale = Math.min(maxDim / w, maxDim / h);
-              w = Math.round(w * scale);
-              h = Math.round(h * scale);
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-            resolve({ base64Data: dataUrl.split(',')[1], mimeType: 'image/jpeg', fileName: file.name });
-          };
-          img.onerror = () => { URL.revokeObjectURL(objUrl); reject(new Error('画像の読み込みに失敗しました')); };
-          img.src = objUrl;
-          return;
-        }
-        // Vercelのペイロード上限(4.5MB)を考慮し、Base64変換前の上限を3MBに設定
-        if (file.size > 3 * 1024 * 1024) {
-          reject(new Error('PDFは3MB以下のファイルを選択してください（大きい場合はスクショ画像でもOCRできます）'));
+      const readRaw = () => new Promise((resolve, reject) => {
+        if (file.size > 3.5 * 1024 * 1024) {
+          reject(new Error('ファイルサイズが大きすぎます（3.5MB以下の画像またはPDFを選択してください）'));
           return;
         }
         const reader = new FileReader();
@@ -4350,6 +4326,55 @@
         };
         reader.onerror = () => reject(new Error('ファイルの読み込みに失敗しました'));
         reader.readAsDataURL(file);
+      });
+
+      const isStandardImage = file.type && /^image\/(jpeg|jpg|png|webp|gif)$/i.test(file.type);
+      if (!isStandardImage) {
+        return readRaw();
+      }
+
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        const img = new Image();
+        const objUrl = URL.createObjectURL(file);
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          URL.revokeObjectURL(objUrl);
+          readRaw().then(resolve).catch(reject);
+        }, 6000);
+
+        img.onload = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          URL.revokeObjectURL(objUrl);
+          try {
+            const maxDim = 1600;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            resolve({ base64Data: dataUrl.split(',')[1], mimeType: 'image/jpeg', fileName: file.name });
+          } catch (_) {
+            readRaw().then(resolve).catch(reject);
+          }
+        };
+        img.onerror = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          URL.revokeObjectURL(objUrl);
+          readRaw().then(resolve).catch(reject);
+        };
+        img.src = objUrl;
       });
     }
 
@@ -5604,80 +5629,37 @@
             })
             : [];
 
-          if (apiKey) {
-            const prompt = [
-              'あなたは日本のあらゆる試験（公認会計士、大学受験・共通テスト模試、税理士、行政書士、社労士など）の模試・答練・定期テストの個人成績表を解析する高精度OCRエンジンです。',
-              'アップロードされた画像またはPDF（複数ページ・複数科目含む）から、成績サマリーと問題別の正誤・正答率データをすべて抽出し、指定されたJSONフォーマットのみを出力してください。',
-              '【個人情報保護（厳守）】氏名・受験番号・生年月日・学校名・メールアドレス・住所など個人を特定できる情報は絶対に抽出せず、出力JSONのどの項目にも含めないこと。',
-              '1. 複数科目は必ず科目ごとに subjects 配列へ分割。社労士の選択式/択一式も分割。公認会計士の財務会計論は計算・理論分割なら「財務(計算)」「財務(理論)」、本番形式合算なら「財務会計論（計算＋理論）」。',
-              `   登録済み科目リスト（該当時は表記を合わせる）: ${examSubjects.join('、')}`,
-              '2. 問題別明細(questions): q_no(階層は1-2等ハイフン連結), is_correct(○/満点はtrue、×/0点/満点未満の部分点はfalse), accuracy(0〜100数値、全国平均点と配点のみなら (全国平均点÷配点)×100 小数第1位), official_rank(予備校難易度ランク A/B/C/易/普/難 等、無ければnull), points(記載なければ1), q_type(calc/theory/空文字)。',
-              `【ファイル名参考】${prepared.fileName || '模試・答練'}`,
-              '出力JSONスキーマのみ返答：',
-              '{ "exam_title": "string", "date": "YYYY-MM-DD | null", "subjects": [ { "subject": "string", "score": 0, "max_score": 100, "rank": "string", "questions": [ { "q_no": "1-1", "is_correct": true, "accuracy": 82.4, "official_rank": "A", "points": 5, "q_type": "" } ] } ] }'
-            ].join('\n');
-            const models = ['gemini-2.5-flash'];
-            let lastErr = 'Gemini APIエラー';
-            for (const model of models) {
-              try {
-                const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: prepared.mimeType, data: prepared.base64Data } }] }],
-                    generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
-                  })
-                });
-                const j = await r.json();
-                if (!r.ok) { lastErr = j?.error?.message || `HTTP ${r.status}`; continue; }
-                const txt = (j?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-                const parsed = JSON.parse(txt);
-                const topTitle = String(parsed?.exam_title || prepared.fileName || '模試・答練');
-                const topDate = parsed?.date ? String(parsed.date).replace(/\//g, '-') : todayStr;
-                const rawList = Array.isArray(parsed?.subjects)
-                  ? parsed.subjects
-                  : Array.isArray(parsed?.exams)
-                    ? parsed.exams
-                    : [{ ...(parsed?.exam || {}), questions: parsed?.questions || [] }];
-                const normalized = rawList
-                  .map(ex => {
-                    const qs = normQs(ex?.questions);
-                    const subj = String(ex?.subject || examSubjects[0]);
-                    return {
-                      date: String(ex?.date || topDate || todayStr).replace(/\//g, '-'),
-                      subject: subj,
-                      title: String(ex?.title || topTitle || '模試・答練'),
-                      score: ex?.score ?? '',
-                      maxScore: Number(ex?.max_score ?? ex?.maxScore) || (subj.includes('計算＋理論') ? 200 : 100),
-                      rank: String(ex?.rank || ''),
-                      questions: qs
-                    };
-                  })
-                  .filter(ex => ex.subject);
-                if (normalized.length) return { exams: normalized };
-              } catch (e) { lastErr = e.message; }
-            }
-            throw new Error(lastErr);
-          }
-
-          // APIキー未設定時は /api/ocr (mode: 'exam_questions') を試行（Googleログイン必須）
+          // 常にサーバー /api/ocr (mode: 'exam_questions') を使用（Googleログイン必須・45秒タイムアウト保護）
           if (!isGoogleSignedIn()) {
             throw new Error('AI OCRを利用するにはGoogleアカウントでログインしてください（未ログイン時はテキスト貼付・手入力をご利用いただけます）');
           }
-          const res = await fetch('/api/ocr', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${googleAuth.accessToken}`
-            },
-            body: JSON.stringify({
-              mode: 'exam_questions',
-              base64Data: prepared.base64Data,
-              mimeType: prepared.mimeType,
-              fileName: prepared.fileName,
-              subjects: examSubjects
-            })
-          });
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 45000);
+          let res;
+          try {
+            res = await fetch('/api/ocr', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${googleAuth.accessToken}`
+              },
+              body: JSON.stringify({
+                mode: 'exam_questions',
+                base64Data: prepared.base64Data,
+                mimeType: prepared.mimeType,
+                fileName: prepared.fileName,
+                subjects: examSubjects
+              }),
+              signal: controller.signal
+            });
+          } catch (fetchErr) {
+            if (fetchErr?.name === 'AbortError') {
+              throw new Error('AI OCRがタイムアウトしました（45秒）。画像サイズを小さくするか、1科目ずつお試しください');
+            }
+            throw fetchErr;
+          } finally {
+            clearTimeout(timeoutId);
+          }
           const raw = await res.text();
           let json = {};
           try { json = raw ? JSON.parse(raw) : {}; } catch (_) { }
@@ -6031,8 +6013,9 @@
             syncEaFormToDraft();
             const extractedAll = [];
             for (let i = 0; i < files.length; i++) {
-              st.textContent = `⏳ OCR解析中 (${i + 1}/${files.length}件目: ${files[i].name})...`;
+              st.textContent = `⏳ ファイル準備中 (${i + 1}/${files.length}: ${files[i].name})...`;
               const prepared = await prepareFileForOcr(files[i]);
+              st.textContent = `⏳ AI解析中 (${i + 1}/${files.length}: ${files[i].name})...`;
               const res = await extractExamQuestionsByOcr(prepared);
               (res.exams || []).forEach(ex => {
                 extractedAll.push({

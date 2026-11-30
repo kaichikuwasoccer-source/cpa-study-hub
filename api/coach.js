@@ -116,12 +116,13 @@ function compactMetricsForPrompt(metricsReport, focusIds) {
 }
 
 async function callGeminiJson(apiKey, prompt, temperature = 0.3) {
-  const models = ['gemini-2.5-flash'];
+  const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
   const payload = JSON.stringify({
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
       temperature,
-      responseMimeType: 'application/json'
+      responseMimeType: 'application/json',
+      thinkingConfig: { thinkingBudget: 0 }
     }
   });
 
@@ -132,7 +133,8 @@ async function callGeminiJson(apiKey, prompt, temperature = 0.3) {
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: payload
+        body: payload,
+        signal: AbortSignal.timeout(30000)
       });
       const json = await res.json();
       if (res.ok) {

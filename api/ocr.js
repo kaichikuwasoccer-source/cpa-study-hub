@@ -219,7 +219,7 @@ module.exports = async function handler(req, res) {
         '}'
       ].join('\n');
 
-    const models = ['gemini-2.5-flash'];
+    const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
     const payload = JSON.stringify({
       contents: [
         {
@@ -236,7 +236,8 @@ module.exports = async function handler(req, res) {
       ],
       generationConfig: {
         temperature: 0.1,
-        responseMimeType: 'application/json'
+        responseMimeType: 'application/json',
+        thinkingConfig: { thinkingBudget: 0 }
       }
     });
 
@@ -251,7 +252,8 @@ module.exports = async function handler(req, res) {
         geminiRes = await fetch(geminiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: payload
+          body: payload,
+          signal: AbortSignal.timeout(30000)
         });
         geminiJson = await geminiRes.json();
         if (geminiRes.ok) {
