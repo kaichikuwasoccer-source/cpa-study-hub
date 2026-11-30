@@ -116,7 +116,14 @@ function compactMetricsForPrompt(metricsReport, focusIds) {
 }
 
 async function callGeminiJson(apiKey, prompt, temperature = 0.3) {
-  const models = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+  const models = [
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+    'gemini-3-flash-preview',
+    'gemini-3.5-flash',
+    'gemini-flash-lite-latest',
+    'gemini-flash-latest'
+  ];
   const payload = JSON.stringify({
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
@@ -125,15 +132,19 @@ async function callGeminiJson(apiKey, prompt, temperature = 0.3) {
     }
   });
 
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const attemptSequence = [...models, models[0], models[1]];
   let lastStatus = 502;
-  for (const model of models) {
+  for (let idx = 0; idx < attemptSequence.length; idx++) {
+    const model = attemptSequence[idx];
+    if (idx === models.length) await sleep(1500);
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
     try {
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: payload,
-        signal: AbortSignal.timeout(30000)
+        signal: AbortSignal.timeout(18000)
       });
       const json = await res.json();
       if (res.ok) {
@@ -146,8 +157,11 @@ async function callGeminiJson(apiKey, prompt, temperature = 0.3) {
       // Try next fallback model
     }
   }
-  const err = new Error(`AIコーチサービスで一時的なエラーが発生しました（HTTP ${lastStatus}）`);
-  err.status = 502;
+  const msg = lastStatus === 503 || lastStatus === 429
+    ? `Google AI サーバーが一時的に混雑しています（HTTP ${lastStatus}）。少し待ってから再度お試しください。`
+    : `AIコーチサービスで一時的なエラーが発生しました（HTTP ${lastStatus}）`;
+  const err = new Error(msg);
+  err.status = lastStatus === 503 ? 503 : 502;
   throw err;
 }
 

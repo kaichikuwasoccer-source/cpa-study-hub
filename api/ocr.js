@@ -219,7 +219,14 @@ module.exports = async function handler(req, res) {
         '}'
       ].join('\n');
 
-    const models = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+    const models = [
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+      'gemini-3-flash-preview',
+      'gemini-3.5-flash',
+      'gemini-flash-lite-latest',
+      'gemini-flash-latest'
+    ];
     const payload = JSON.stringify({
       contents: [
         {
@@ -244,15 +251,19 @@ module.exports = async function handler(req, res) {
     let geminiJson = null;
     let usedModel = '';
     let lastStatus = 502;
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-    for (const model of models) {
+    const attemptSequence = [...models, models[0], models[1]];
+    for (let idx = 0; idx < attemptSequence.length; idx++) {
+      const model = attemptSequence[idx];
+      if (idx === models.length) await sleep(1500); // 2周目リトライ前に1.5秒待機
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
       try {
         geminiRes = await fetch(geminiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: payload,
-          signal: AbortSignal.timeout(30000)
+          signal: AbortSignal.timeout(18000)
         });
         geminiJson = await geminiRes.json();
         if (geminiRes.ok) {
@@ -266,7 +277,10 @@ module.exports = async function handler(req, res) {
     }
 
     if (!geminiRes || !geminiRes.ok) {
-      return res.status(502).json({ status: 'error', message: `AI OCRサービスで一時的なエラーが発生しました（HTTP ${lastStatus}）` });
+      const msg = lastStatus === 503 || lastStatus === 429
+        ? `Google AI サーバーが一時的に混雑しています（HTTP ${lastStatus}）。10〜30秒ほど置いてから再度お試しください。`
+        : `AI OCRサービスで一時的なエラーが発生しました（HTTP ${lastStatus}）`;
+      return res.status(lastStatus === 503 ? 503 : 502).json({ status: 'error', message: msg });
     }
 
     const rawText = geminiJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
