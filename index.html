@@ -225,16 +225,12 @@
         class="hidden flex-col items-start justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-900 sm:flex-row sm:items-center dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
         <div>
           <strong class="font-bold">デモデータ表示中：</strong>
-          Googleアカウントでログインすると、あなた専用のスプレッドシートとカレンダーに自動連携されます（GAS設定不要）。
+          Googleアカウントでログインすると、あなた専用のスプレッドシートとカレンダーに自動連携されます。
         </div>
         <div class="flex shrink-0 items-center gap-2">
           <button id="bannerStartOnboardingBtn" type="button"
             class="rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-700 transition">
-            ✨ Googleで初期設定
-          </button>
-          <button id="bannerOpenSettingsBtn" type="button"
-            class="rounded-lg border border-amber-300 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-amber-800 hover:bg-white dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200 transition">
-            GAS設定
+            ✨ Googleでログインして始める
           </button>
         </div>
       </div>
@@ -1039,39 +1035,30 @@
     <div
       class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
       <div class="mb-4 flex items-center justify-between">
-        <h3 class="text-base font-bold">連携URL設定</h3>
+        <h3 class="text-base font-bold">クイックリンク設定</h3>
         <button id="closeSettingsBtn" type="button"
           class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800">✕</button>
       </div>
       <form id="settingsForm" class="space-y-4 text-sm">
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">GAS ウェブアプリURL *</label>
-          <input id="inputGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800" />
-        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          スプレッドシート・カレンダー・AI分析はGoogleアカウントでログインするだけで自動的に連携されます。ここではホームのクイックアクセス先URLのみカスタマイズできます。
+        </p>
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">スプレッドシートURL</label>
           <input id="inputSheetUrl" type="url"
-            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800" />
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-teal-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800" />
         </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">GoogleカレンダーURL</label>
             <input id="inputCalendarUrl" type="url"
-              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800" />
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-teal-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Gemini Notebook
-              URL</label>
+            <label class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">NotebookLM URL</label>
             <input id="inputNotebookUrl" type="url"
-              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800" />
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-teal-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800" />
           </div>
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Gemini API キー（任意・成績表OCR用／この端末のみ保存）</label>
-          <input id="inputGeminiApiKey" type="password" autocomplete="off" placeholder="AIza... / AQ...（未設定時はテキスト貼付・手入力・サーバーOCRを利用）"
-            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800" />
-          <p class="mt-1 text-[10px] text-slate-400">※ Google AI Studio の無料APIキーを設定すると、成績表スクショから問題番号・全体正答率(%)をブラウザから直接OCR抽出できます。</p>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button id="cancelSettingsBtn" type="button"
@@ -1079,7 +1066,7 @@
             キャンセル
           </button>
           <button type="submit"
-            class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition">
+            class="rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700 transition">
             保存して反映
           </button>
         </div>
@@ -4072,7 +4059,8 @@
     // =========================================================================
     const settingsModal = document.getElementById('settingsModal');
     function openSettingsModal() {
-      document.getElementById('inputGasUrl').value = settings.gasUrl || '';
+      const gasEl = document.getElementById('inputGasUrl');
+      if (gasEl) gasEl.value = settings.gasUrl || '';
       document.getElementById('inputSheetUrl').value = settings.sheetUrl || '';
       document.getElementById('inputCalendarUrl').value = settings.calendarUrl || '';
       document.getElementById('inputNotebookUrl').value = settings.notebookUrl || '';
@@ -4085,17 +4073,18 @@
       settingsModal.classList.add('hidden');
       settingsModal.classList.remove('flex');
     }
-    document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
-    document.getElementById('bannerOpenSettingsBtn').addEventListener('click', openSettingsModal);
-    document.getElementById('closeSettingsBtn').addEventListener('click', closeSettingsModal);
-    document.getElementById('cancelSettingsBtn').addEventListener('click', closeSettingsModal);
+    document.getElementById('openSettingsBtn')?.addEventListener('click', openSettingsModal);
+    document.getElementById('bannerOpenSettingsBtn')?.addEventListener('click', openSettingsModal);
+    document.getElementById('closeSettingsBtn')?.addEventListener('click', closeSettingsModal);
+    document.getElementById('cancelSettingsBtn')?.addEventListener('click', closeSettingsModal);
     settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) closeSettingsModal(); });
 
     document.getElementById('settingsForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      const gasEl = document.getElementById('inputGasUrl');
       const gKeyEl = document.getElementById('inputGeminiApiKey');
       settings = {
-        gasUrl: document.getElementById('inputGasUrl').value.trim(),
+        gasUrl: gasEl ? gasEl.value.trim() : (settings.gasUrl || ''),
         sheetUrl: document.getElementById('inputSheetUrl').value.trim(),
         calendarUrl: document.getElementById('inputCalendarUrl').value.trim(),
         notebookUrl: document.getElementById('inputNotebookUrl').value.trim(),
@@ -5673,7 +5662,7 @@
 
           // APIキー未設定時は /api/ocr (mode: 'exam_questions') を試行（Googleログイン必須）
           if (!isGoogleSignedIn()) {
-            throw new Error('サーバーOCRを利用するにはGoogleアカウントでログインしてください（未ログイン時は設定画面で自身のGemini APIキーを入力するか、テキスト貼付・手入力をご利用ください）');
+            throw new Error('AI OCRを利用するにはGoogleアカウントでログインしてください（未ログイン時はテキスト貼付・手入力をご利用いただけます）');
           }
           const res = await fetch('/api/ocr', {
             method: 'POST',
@@ -5693,7 +5682,7 @@
           let json = {};
           try { json = raw ? JSON.parse(raw) : {}; } catch (_) { }
           if (!res.ok || json.status !== 'ok') {
-            throw new Error(json.message || 'OCR抽出に失敗しました（設定画面でGemini APIキーを入力するか、テキスト貼付・手入力をご利用ください）');
+            throw new Error(json.message || 'OCR抽出に失敗しました。画像が鮮明か確認するか、テキスト貼付・手入力をお試しください');
           }
           const rawExams = Array.isArray(json.exams)
             ? json.exams
@@ -5828,11 +5817,11 @@
           document.getElementById('eaOcrStatus').classList.add('hidden');
           document.getElementById('eaPasteBox').classList.add('hidden');
           const keyBadge = document.getElementById('eaApiKeyStatus');
-          if (settings.geminiApiKey) {
-            keyBadge.textContent = '✓ Gemini APIキー設定済み（直接OCR可）';
+          if (isGoogleSignedIn()) {
+            keyBadge.textContent = '✓ AI OCR利用可能（Googleログイン済み）';
             keyBadge.className = 'text-[10px] font-bold text-emerald-600 dark:text-emerald-400';
           } else {
-            keyBadge.textContent = 'APIキー未設定（サーバーOCR / テキスト貼付 / 手入力に対応）';
+            keyBadge.textContent = 'GoogleログインでAI OCRが利用できます';
             keyBadge.className = 'text-[10px] font-semibold text-amber-600 dark:text-amber-400';
           }
           eaDraftExams = [makeEmptyEaDraft()];
