@@ -116,13 +116,12 @@ function compactMetricsForPrompt(metricsReport, focusIds) {
 }
 
 async function callGeminiJson(apiKey, prompt, temperature = 0.3) {
-  const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+  const models = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
   const payload = JSON.stringify({
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
       temperature,
-      responseMimeType: 'application/json',
-      thinkingConfig: { thinkingBudget: 0 }
+      responseMimeType: 'application/json'
     }
   });
 

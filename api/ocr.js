@@ -219,7 +219,7 @@ module.exports = async function handler(req, res) {
         '}'
       ].join('\n');
 
-    const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+    const models = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
     const payload = JSON.stringify({
       contents: [
         {
@@ -236,8 +236,7 @@ module.exports = async function handler(req, res) {
       ],
       generationConfig: {
         temperature: 0.1,
-        responseMimeType: 'application/json',
-        thinkingConfig: { thinkingBudget: 0 }
+        responseMimeType: 'application/json'
       }
     });
 
