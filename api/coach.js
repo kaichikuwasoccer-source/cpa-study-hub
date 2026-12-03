@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { captureServerError, withSentry } = require('./_sentry');
 
 const ALLOWED_ORIGINS = new Set(['https://cpa-study-hub.vercel.app']);
 const LOCALHOST_ORIGIN_RE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -165,7 +166,7 @@ async function callGeminiJson(apiKey, prompt, temperature = 0.3) {
   throw err;
 }
 
-module.exports = async function handler(req, res) {
+module.exports = withSentry('/api/coach', async function handler(req, res) {
   const origin = req.headers?.origin || '';
   if (origin && !isAllowedOrigin(origin)) {
     return res.status(403).json({ status: 'error', message: '許可されていないオリジンからのリクエストです' });
@@ -413,9 +414,13 @@ module.exports = async function handler(req, res) {
       }
     });
   } catch (err) {
+    await captureServerError(err, {
+      endpoint: '/api/coach',
+      extra: { status: err.status || 500 }
+    });
     return res.status(err.status || 500).json({
       status: 'error',
       message: err.message || 'AIコーチ分析中にエラーが発生しました。'
     });
   }
-};
+});

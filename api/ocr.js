@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { captureServerError, withSentry } = require('./_sentry');
 
 const ALLOWED_ORIGINS = new Set(['https://cpa-study-hub.vercel.app']);
 const LOCALHOST_ORIGIN_RE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -68,7 +69,7 @@ async function verifyGoogleAccessToken(authHeader) {
   }
 }
 
-module.exports = async function handler(req, res) {
+module.exports = withSentry('/api/ocr', async function handler(req, res) {
   const origin = req.headers?.origin || '';
   if (origin && !isAllowedOrigin(origin)) {
     return res.status(403).json({ status: 'error', message: '許可されていないオリジンからのリクエストです' });
@@ -379,11 +380,12 @@ module.exports = async function handler(req, res) {
     }
 
     return res.status(200).json({ status: 'ok', model: usedModel, results: normalized });
-  } catch (_) {
-    // 個人情報やBase64がログへ漏れないよう固定エラーのみ返却
+  } catch (err) {
+    // 個人情報やBase64がログへ漏れないよう、エラー種別とメッセージのみ送信
+    await captureServerError(err, { endpoint: '/api/ocr' });
     return res.status(500).json({
       status: 'error',
       message: 'OCR解析中にエラーが発生しました。画像形式や通信環境を確認して再度お試しください。'
     });
   }
-};
+});

@@ -1,6 +1,7 @@
-﻿# Environment & secrets
+# Environment & secrets
 .env
 .env.*
+!.env.example
 *.local
 client_secret*.json
 *credentials*.json

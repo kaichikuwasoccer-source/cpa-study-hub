@@ -1,8 +1,9 @@
-const CACHE_NAME = 'study-hub-v10';
+const CACHE_NAME = 'study-hub-v11';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './coach-rules.js',
+  './sentry-init.js',
   './icon2_1.png',
   './manifest.json'
 ];

@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { captureServerError, withSentry } = require('./_sentry');
 
 const DEFAULT_GOOGLE_CLIENT_ID = '821337474921-neisfd7oa82qjmf2q7vghks2412arhau.apps.googleusercontent.com';
 const ALLOWED_ORIGINS = new Set(['https://cpa-study-hub.vercel.app']);
@@ -104,7 +105,7 @@ function parseJsonBody(req) {
   return {};
 }
 
-module.exports = async function handler(req, res) {
+module.exports = withSentry('/api/auth', async function handler(req, res) {
   const origin = req.headers?.origin || '';
   if (origin && !isAllowedOrigin(origin)) {
     return res.status(403).json({ status: 'error', message: '許可されていないオリジンからのリクエストです' });
@@ -205,6 +206,7 @@ module.exports = async function handler(req, res) {
         session_days: 30
       });
     } catch (err) {
+      await captureServerError(err, { endpoint: '/api/auth', tags: { action: 'exchange' } });
       return res.status(500).json({ status: 'error', message: err.message || '認証サーバー通信エラー' });
     }
   }
@@ -261,9 +263,10 @@ module.exports = async function handler(req, res) {
         session_expires_at: Number(session.exp) || undefined
       });
     } catch (err) {
+      await captureServerError(err, { endpoint: '/api/auth', tags: { action: 'refresh' } });
       return res.status(500).json({ status: 'error', message: err.message || '自動更新通信エラー' });
     }
   }
 
   return res.status(400).json({ status: 'error', message: '未対応のアクションです' });
-};
+});

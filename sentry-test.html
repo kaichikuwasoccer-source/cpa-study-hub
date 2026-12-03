@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Sentry 動作確認テスト | Study Hub</title>
+  <!-- Sentry Browser SDK & 初期化 -->
+  <script src="https://browser.sentry-cdn.com/11.23.0/bundle.min.js" crossorigin="anonymous"></script>
+  <script src="./sentry-init.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+  <main class="mx-auto max-w-2xl px-4 py-10">
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="mb-4 flex items-center justify-between gap-2">
+        <div>
+          <span class="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+            一時確認用ページ
+          </span>
+          <h1 class="mt-1 text-xl font-extrabold text-slate-900">Sentry 動作確認テスト</h1>
+        </div>
+        <a href="./index.html"
+          class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100">
+          ← アプリへ戻る
+        </a>
+      </div>
+
+      <p class="text-sm text-slate-600">
+        本番環境（またはプレビュー環境）でフロントエンド・バックエンド双方のエラーが Sentry の Issues に届くかを確認するためのページです。
+      </p>
+
+      <!-- 接続ステータス -->
+      <section class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+        <div class="font-bold text-slate-700">接続ステータス</div>
+        <div id="statusText" class="mt-1 text-slate-600">設定を読み込み中...</div>
+      </section>
+
+      <!-- テストボタン群 -->
+      <section class="mt-6 space-y-3">
+        <button id="btnClientError" type="button"
+          class="w-full rounded-xl bg-teal-600 px-4 py-3 text-left text-sm font-bold text-white shadow-sm hover:bg-teal-700 disabled:opacity-50 transition">
+          1. フロントエンド（ブラウザ）テストエラーを送信する
+          <span class="mt-0.5 block text-xs font-normal text-teal-100">
+            Sentry.captureException() でエラーを送信し、Event ID を表示します
+          </span>
+        </button>
+
+        <button id="btnClientUnhandled" type="button"
+          class="w-full rounded-xl bg-amber-600 px-4 py-3 text-left text-sm font-bold text-white shadow-sm hover:bg-amber-700 disabled:opacity-50 transition">
+          2. フロントエンド 未捕捉エラー（throw Error）を発生させる
+          <span class="mt-0.5 block text-xs font-normal text-amber-100">
+            アプリ内で予期せぬ例外が起きた際に自動捕捉されるかを確認します
+          </span>
+        </button>
+
+        <button id="btnServerError" type="button"
+          class="w-full rounded-xl bg-rose-600 px-4 py-3 text-left text-sm font-bold text-white shadow-sm hover:bg-rose-700 disabled:opacity-50 transition">
+          3. バックエンド（Vercel API）テストエラーを発生させる
+          <span class="mt-0.5 block text-xs font-normal text-rose-100">
+            POST /api/sentry-test を実行し、Serverless Function 側のエラー送信を確認します
+          </span>
+        </button>
+      </section>
+
+      <!-- 実行ログ -->
+      <section class="mt-6">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">実行結果ログ</div>
+        <pre id="resultLog"
+          class="mt-2 min-h-[100px] whitespace-pre-wrap rounded-xl bg-slate-900 p-4 text-xs text-emerald-300">ボタンを押すとここに結果が表示されます。</pre>
+      </section>
+
+      <!-- 撤去ガイド -->
+      <section class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+        <div class="font-bold">⚠️ 動作確認が終わったら必ず削除してください</div>
+        <p class="mt-1 leading-relaxed">
+          Sentry の Issues 画面でエラー受信を確認できたら、以下の2ファイルを削除して再デプロイしてください。
+        </p>
+        <ul class="mt-1.5 list-disc pl-5 font-mono">
+          <li>sentry-test.html</li>
+          <li>api/sentry-test.js</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (async function () {
+      const statusEl = document.getElementById('statusText');
+      const logEl = document.getElementById('resultLog');
+      const btnClientError = document.getElementById('btnClientError');
+      const btnClientUnhandled = document.getElementById('btnClientUnhandled');
+      const btnServerError = document.getElementById('btnServerError');
+
+      function appendLog(msg) {
+        const ts = new Date().toLocaleTimeString('ja-JP');
+        if (logEl.textContent.startsWith('ボタンを押すと')) {
+          logEl.textContent = '';
+        }
+        logEl.textContent = `[${ts}] ${msg}\n` + logEl.textContent;
+      }
+
+      const config = window.StudyHubSentry
+        ? await window.StudyHubSentry.ready
+        : { enabled: false, environment: 'unknown', release: null };
+
+      if (config.enabled) {
+        statusEl.innerHTML =
+          `<span class="font-bold text-emerald-700">● 接続準備完了</span>` +
+          `（environment: <code>${config.environment}</code>` +
+          (config.release ? ` / release: <code>${config.release.slice(0, 8)}</code>` : '') +
+          `）`;
+      } else {
+        statusEl.innerHTML =
+          `<span class="font-bold text-rose-600">● SENTRY_DSN 未設定（または /api/sentry-config に接続不可）</span><br>` +
+          `<span class="text-xs text-slate-500">Vercel の Environment Variables に <code>SENTRY_DSN</code> を登録して再デプロイしてください。</span>`;
+      }
+
+      btnClientError.addEventListener('click', function () {
+        if (!window.StudyHubSentry || !window.StudyHubSentry.isEnabled()) {
+          appendLog('⚠️ Sentry が未初期化のため送信できません（SENTRY_DSN を確認してください）。');
+          return;
+        }
+        const err = new Error(`[Sentry Test] フロントエンド テストエラー (${new Date().toISOString()})`);
+        const eventId = window.StudyHubSentry.captureException(err, {
+          tags: { test: 'true', source: 'sentry-test-page' },
+        });
+        appendLog(`✅ フロントエンド エラーを送信しました (Event ID: ${eventId || '取得中'})`);
+      });
+
+      btnClientUnhandled.addEventListener('click', function () {
+        if (!window.StudyHubSentry || !window.StudyHubSentry.isEnabled()) {
+          appendLog('⚠️ Sentry が未初期化のため送信できません（SENTRY_DSN を確認してください）。');
+          return;
+        }
+        appendLog('🚀 未捕捉エラーをスローします（数秒後に Sentry の Issues を確認してください）...');
+        setTimeout(function () {
+          throw new Error(`[Sentry Test] フロントエンド 未捕捉エラー (${new Date().toISOString()})`);
+        }, 50);
+      });
+
+      btnServerError.addEventListener('click', async function () {
+        btnServerError.disabled = true;
+        appendLog('⏳ POST /api/sentry-test を呼び出しています...');
+        try {
+          const res = await fetch('/api/sentry-test', { method: 'POST' });
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 500 && data.eventId) {
+            appendLog(`✅ バックエンド エラーを送信しました (Event ID: ${data.eventId} / env: ${data.environment})`);
+          } else {
+            appendLog(`⚠️ HTTP ${res.status}: ${data.message || '予期しないレスポンス'}`);
+          }
+        } catch (err) {
+          appendLog(`❌ 通信エラー: ${err.message}`);
+        } finally {
+          btnServerError.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>

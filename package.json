@@ -1,0 +1,9 @@
+{
+  "name": "cpa-study-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Study Hub - 学習記録・答練OCR・AIコーチアプリ (Vercel)",
+  "dependencies": {
+    "@sentry/node": "^11.23.0"
+  }
+}
