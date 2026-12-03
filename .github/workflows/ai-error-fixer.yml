@@ -1,0 +1,108 @@
+name: AI Error Fixer Agent
+
+on:
+  # 1. 手動テスト実行（GitHub の Actions タブからエラー文を入力して起動）
+  workflow_dispatch:
+    inputs:
+      error_message:
+        description: 'エラーメッセージ（必須）例: TypeError: Cannot read properties of null'
+        required: true
+        type: string
+      file_path:
+        description: 'エラー発生ファイル（任意）例: api/auth.js または index.html:120'
+        required: false
+        type: string
+        default: ''
+      stack_trace:
+        description: 'スタックトレース（任意）'
+        required: false
+        type: string
+        default: ''
+      sentry_issue_id:
+        description: 'Sentry Issue ID（任意）例: NODE-12'
+        required: false
+        type: string
+        default: ''
+      sentry_issue_url:
+        description: 'Sentry Issue URL（任意）'
+        required: false
+        type: string
+        default: ''
+
+  # 2. Sentry Webhook 連携用（event_type: "sentry_error" で自動起動）
+  repository_dispatch:
+    types: [sentry_error]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ai-error-fixer-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  analyze-and-create-pr:
+    name: Analyze Error & Open Fix PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Analyze error and generate fix with Gemini
+        id: fixer
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          ERROR_MESSAGE: ${{ github.event_name == 'workflow_dispatch' && inputs.error_message || github.event.client_payload.error_message }}
+          FILE_PATH: ${{ github.event_name == 'workflow_dispatch' && inputs.file_path || github.event.client_payload.file_path }}
+          STACK_TRACE: ${{ github.event_name == 'workflow_dispatch' && inputs.stack_trace || github.event.client_payload.stack_trace }}
+          SENTRY_ISSUE_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.sentry_issue_id || github.event.client_payload.sentry_issue_id }}
+          SENTRY_ISSUE_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.sentry_issue_url || github.event.client_payload.sentry_issue_url }}
+        run: node scripts/ai-error-fixer.mjs
+
+      - name: Create fix branch and open Pull Request
+        if: steps.fixer.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH_NAME: ${{ steps.fixer.outputs.branch_name }}
+          PR_TITLE: ${{ steps.fixer.outputs.pr_title }}
+          PR_BODY_FILE: ${{ steps.fixer.outputs.pr_body_file }}
+        run: |
+          set -euo pipefail
+
+          # 安全ガード: 本番ブランチ(main)への直接コミット・プッシュを防止
+          if [ -z "$BRANCH_NAME" ] || [ "$BRANCH_NAME" = "main" ] || [ "$BRANCH_NAME" = "master" ]; then
+            echo "Invalid branch name: $BRANCH_NAME" >&2
+            exit 1
+          fi
+
+          git config user.name "ai-error-fixer[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git checkout -b "$BRANCH_NAME"
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No staged changes found. Skipping PR creation."
+            exit 0
+          fi
+
+          git commit -m "$PR_TITLE"
+          git push origin "$BRANCH_NAME"
+
+          gh pr create \
+            --base main \
+            --head "$BRANCH_NAME" \
+            --title "$PR_TITLE" \
+            --body-file "$PR_BODY_FILE"
