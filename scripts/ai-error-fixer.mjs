@@ -524,6 +524,7 @@ async function main() {
   appendGithubOutput('pr_body_file', prBodyFile);
   appendGithubOutput('branch_name', branchName);
   appendGithubOutput('model_used', model);
+  appendGithubOutput('cause_summary', String(parsed.cause || '').replace(/\r?\n+/g, ' ').slice(0, 300));
 
   appendStepSummary([
     `## 🤖 AI Error Fixer 実行結果`,
