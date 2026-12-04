@@ -26,7 +26,8 @@ function setCorsHeaders(req, res) {
 }
 
 function isSecureRequest(req) {
-  const proto = String(req.headers?.['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  const rawProto = req.headers?.['x-forwarded-proto'];
+  const proto = (typeof rawProto === 'string' ? rawProto : String(rawProto || '')).split(',')[0].trim().toLowerCase();
   const host = String(req.headers?.host || '').toLowerCase();
   if (proto === 'https') return true;
   if (host.startsWith('localhost') || host.startsWith('127.0.0.1')) return false;
